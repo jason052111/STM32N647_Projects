@@ -5,3 +5,9 @@ build/
 *.map
 *.o
 *.d
+.project
+.cproject
+.mxproject
+*.launch
+**/Debug/
+**/Release/
