@@ -11,6 +11,9 @@ STM32_SIGNING_TOOL ?= STM32_SigningTool_CLI
 CPU := -mcpu=cortex-m55 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard
 COMMON_DEFS := -DUSE_HAL_DRIVER -DSTM32N647xx
 
+include configs/991_AI_People_Detection_fsbl_sources.mk
+include configs/991_AI_People_Detection_appli_sources.mk
+
 FSBL_NAME := 991_AI_People_Detection_FSBL
 FSBL_BUILD_DIR := build/991_AI_People_Detection/FSBL
 FSBL_LDSCRIPT := $(PROJECT_DIR)/STM32CubeIDE/FSBL/STM32N647X0HXQ_AXISRAM2_fsbl.ld
@@ -32,9 +35,6 @@ FSBL_INCLUDES := \
   -ISTM32Cube_FW_N6_V1.0.0/Drivers/CMSIS/Include \
   -IDrivers/BSP/NORFlash \
   -IDrivers/BSP/HyperRAM
-
-include configs/991_AI_People_Detection_fsbl_sources.mk
-include configs/991_AI_People_Detection_appli_sources.mk
 
 FSBL_OBJECTS := $(patsubst %.c,$(FSBL_BUILD_DIR)/%.o,$(FSBL_C_SOURCES)) \
                 $(patsubst %.s,$(FSBL_BUILD_DIR)/%.o,$(FSBL_ASM_SOURCES))
@@ -146,7 +146,7 @@ $(FSBL_BUILD_DIR)/%.bin: $(FSBL_BUILD_DIR)/%.elf
 	$(OBJCOPY) -O binary $< $@
 
 $(FSBL_TRUSTED_BIN): $(FSBL_BUILD_DIR)/$(FSBL_NAME).bin
-	$(STM32_SIGNING_TOOL) -bin $< -nk -of 0x80000000 -t fsbl -o $@ -hv 2.3 -dump $@
+	$(STM32_SIGNING_TOOL) -bin $< -nk -of 0x80000000 -t fsbl -o $@ -hv 2.3 -align -dump $@
 
 $(FSBL_HEX): $(FSBL_TRUSTED_BIN)
 	$(OBJCOPY) -I binary $< --change-addresses 0x70000000 -O ihex $@
