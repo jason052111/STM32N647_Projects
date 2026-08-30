@@ -1,4 +1,5 @@
 build/
+report/
 *.elf
 *.bin
 *.hex
