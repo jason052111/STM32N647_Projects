@@ -260,10 +260,7 @@ APPLI_C_SOURCES := \
   Middlewares/AI/Npu/ll_aton/ll_aton_debug.c \
   Middlewares/AI/Npu/ll_aton/ll_aton_lib.c \
   Middlewares/AI/Npu/ll_aton/ll_aton_lib_sw_operators.c \
-  Middlewares/AI/Npu/ll_aton/ll_aton_n64.c \
   Middlewares/AI/Npu/ll_aton/ll_aton_osal_freertos.c \
-  Middlewares/AI/Npu/ll_aton/ll_aton_osal_linux_bw.c \
-  Middlewares/AI/Npu/ll_aton/ll_aton_osal_linux_uio.c \
   Middlewares/AI/Npu/ll_aton/ll_aton_osal_threadx.c \
   Middlewares/AI/Npu/ll_aton/ll_aton_profiler.c \
   Middlewares/AI/Npu/ll_aton/ll_aton_rt_main.c \

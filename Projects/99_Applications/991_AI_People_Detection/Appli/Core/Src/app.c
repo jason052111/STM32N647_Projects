@@ -67,7 +67,7 @@ static VOID isp_thread_entry(ULONG id);
 
 static app_display_t display;
 
-LL_ATON_DECLARE_NAMED_NN_INSTANCE_AND_INTERFACE(Default);
+LL_ATON_DECLARE_NAMED_NN_INSTANCE_AND_INTERFACE(network);
 static uint8_t nn_input_buffers[2][NN_WIDTH * NN_HEIGHT * NN_BPP] __attribute__((aligned(32))) __attribute__((section(".EXTRAM")));
 static app_bqueue_t nn_input_queue;
 static uint8_t nn_output_buffers[2][ALIGN_VALUE(NN_BUFFER_OUT_SIZE, 32)] __attribute__((aligned(32)));
@@ -133,8 +133,8 @@ static VOID nn_thread_entry(ULONG id)
     uint32_t time_stamp;
     uint32_t inf_ms;
 
-    nn_in_len = LL_Buffer_len(LL_ATON_Input_Buffers_Info_Default());
-    nn_out_len = LL_Buffer_len(LL_ATON_Output_Buffers_Info_Default());
+    nn_in_len = LL_Buffer_len(LL_ATON_Input_Buffers_Info_network());
+    nn_out_len = LL_Buffer_len(LL_ATON_Output_Buffers_Info_network());
 
     nn_period[1] = HAL_GetTick();
 
@@ -152,10 +152,10 @@ static VOID nn_thread_entry(ULONG id)
         output_buffer = app_bqueue_get_free(&nn_output_queue, 1);
 
         time_stamp = HAL_GetTick();
-        LL_ATON_Set_User_Input_Buffer_Default(0, capture_buffer, nn_in_len);
+        LL_ATON_Set_User_Input_Buffer_network(0, capture_buffer, nn_in_len);
         SCB_InvalidateDCache_by_Addr(output_buffer, nn_out_len);
-        LL_ATON_Set_User_Output_Buffer_Default(0, output_buffer, nn_out_len);
-        LL_ATON_RT_Main(&NN_Instance_Default);
+        LL_ATON_Set_User_Output_Buffer_network(0, output_buffer, nn_out_len);
+        LL_ATON_RT_Main(&NN_Instance_network);
         inf_ms = HAL_GetTick() - time_stamp;
 
         app_bqueue_put_free(&nn_input_queue);

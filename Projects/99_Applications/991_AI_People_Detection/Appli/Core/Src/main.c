@@ -862,7 +862,6 @@ static void iac_config(void)
 
 static void npu_cache_config(void)
 {
-  npu_cache_init();
   npu_cache_enable();
 }
 

@@ -61,6 +61,7 @@ APPLI_DEFS := $(COMMON_DEFS) \
   -DTX_SINGLE_MODE_SECURE \
   -DTX_INCLUDE_USER_DEFINE_FILE \
   -DTX_HAS_PARALLEL_NETWORKS=0 \
+  -DAPP_HAS_PARALLEL_NETWORKS=0 \
   -DTX_EXECUTION_PROFILE_ENABLE \
   -DLL_ATON_PLATFORM=LL_ATON_PLAT_STM32N6 \
   -DLL_ATON_OSAL=LL_ATON_OSAL_THREADX \
@@ -110,7 +111,7 @@ APPLI_LIBDIRS := \
 APPLI_LIBS := \
   -ln6-evision-awb_gcc \
   -ln6-evision-st-ae_gcc \
-  -l:NetworkRuntime1000_CM55_GCC.a
+  -l:NetworkRuntime1200_CM55_GCC.a
 
 APPLI_CFLAGS := $(CPU) -std=gnu11 -Os -g0 -Wall -ffunction-sections -fdata-sections -MMD -MP -mcmse $(APPLI_DEFS) $(APPLI_INCLUDES)
 APPLI_ASFLAGS := $(CPU) -x assembler-with-cpp $(APPLI_DEFS) $(APPLI_INCLUDES)
