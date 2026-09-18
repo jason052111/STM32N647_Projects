@@ -1,5 +1,5 @@
 APPLI_C_SOURCES := \
-  Projects/99_Applications/991_AI_People_Detection/Model/network.c \
+  Projects/99_Applications/991_AI_People_Detection/Model/fd.c \
   Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/system_stm32n6xx_s.c \
   STM32Cube_FW_N6_V1.0.0/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal.c \
   STM32Cube_FW_N6_V1.0.0/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_cacheaxi.c \
@@ -41,7 +41,7 @@ APPLI_C_SOURCES := \
   Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/app_camera.c \
   Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/app_cpuload.c \
   Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/app_lcd.c \
-  Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/app_postprocess.c \
+  Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/app_postprocess_centerface.c \
   Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/main.c \
   Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/secure_nsc.c \
   Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/stm32_lcd_ex.c \

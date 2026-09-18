@@ -8,13 +8,13 @@
  * @license     Copyright (c) 2020-2032, 广州市星翼电子科技有限公司
  ****************************************************************************************************
  * @attention
- * 
+ *
  * 实验平台:正点原子 N647开发板
  * 在线视频:www.yuanzige.com
  * 技术论坛:www.openedv.com
  * 公司网址:www.alientek.com
  * 购买地址:openedv.taobao.com
- * 
+ *
  ****************************************************************************************************
  */
 
@@ -29,10 +29,11 @@
 #include "tx_api.h"
 #include "cmw_camera.h"
 #include "ll_aton_runtime.h"
+#include "face_detect.h"
 
 typedef struct {
     int32_t nb_detect;
-    od_pp_outBuffer_t detects[AI_OBJDETECT_YOLOV2_PP_MAX_BOXES_LIMIT];
+    od_pp_outBuffer_t detects[AI_FD_PP_MAX_BOXES_LIMIT];
     uint32_t nn_period_ms;
     uint32_t inf_ms;
     uint32_t pp_ms;
@@ -50,6 +51,7 @@ static TX_SEMAPHORE isp_semaphore;
 static void app_camera_display_pipe_vsync_cb(void);
 static void app_camera_display_pipe_frame_cb(void);
 static void app_camera_nn_pipe_frame_cb(void);
+static void app_camera_bgr_to_rgb_chw(const uint8_t *src, uint8_t *dst);
 
 static TX_THREAD nn_thread;
 static UCHAR nn_thread_stack[4096];
@@ -67,8 +69,9 @@ static VOID isp_thread_entry(ULONG id);
 
 static app_display_t display;
 
-LL_ATON_DECLARE_NAMED_NN_INSTANCE_AND_INTERFACE(network);
+LL_ATON_DECLARE_NAMED_NN_INSTANCE_AND_INTERFACE(fd);
 static uint8_t nn_input_buffers[2][NN_WIDTH * NN_HEIGHT * NN_BPP] __attribute__((aligned(32))) __attribute__((section(".EXTRAM")));
+static uint8_t fd_input_buffer[LL_ATON_FD_IN_1_SIZE_BYTES] __attribute__((aligned(32)));
 static app_bqueue_t nn_input_queue;
 static uint8_t nn_output_buffers[2][ALIGN_VALUE(NN_BUFFER_OUT_SIZE, 32)] __attribute__((aligned(32)));
 static app_bqueue_t nn_output_queue;
@@ -121,10 +124,20 @@ static void app_camera_nn_pipe_frame_cb(void)
     }
 }
 
+static void app_camera_bgr_to_rgb_chw(const uint8_t *src, uint8_t *dst)
+{
+    const uint32_t plane_size = NN_WIDTH * NN_HEIGHT;
+
+    for (uint32_t i = 0; i < plane_size; i++)
+    {
+        dst[i] = src[3 * i + 2];
+        dst[plane_size + i] = src[3 * i + 1];
+        dst[2 * plane_size + i] = src[3 * i];
+    }
+}
+
 static VOID nn_thread_entry(ULONG id)
 {
-    uint32_t nn_out_len;
-    uint32_t nn_in_len;
     uint8_t *nn_pipe_dst;
     uint8_t *capture_buffer;
     uint8_t *output_buffer;
@@ -133,8 +146,6 @@ static VOID nn_thread_entry(ULONG id)
     uint32_t time_stamp;
     uint32_t inf_ms;
 
-    nn_in_len = LL_Buffer_len(LL_ATON_Input_Buffers_Info_network());
-    nn_out_len = LL_Buffer_len(LL_ATON_Output_Buffers_Info_network());
 
     nn_period[1] = HAL_GetTick();
 
@@ -151,11 +162,18 @@ static VOID nn_thread_entry(ULONG id)
         capture_buffer = app_bqueue_get_ready(&nn_input_queue);
         output_buffer = app_bqueue_get_free(&nn_output_queue, 1);
 
+        SCB_InvalidateDCache_by_Addr((uint32_t *)capture_buffer, ALIGN_VALUE(NN_WIDTH * NN_HEIGHT * NN_BPP, 32));
+        app_camera_bgr_to_rgb_chw(capture_buffer, fd_input_buffer);
+        SCB_CleanDCache_by_Addr((uint32_t *)fd_input_buffer, ALIGN_VALUE(LL_ATON_FD_IN_1_SIZE_BYTES, 32));
+
         time_stamp = HAL_GetTick();
-        LL_ATON_Set_User_Input_Buffer_network(0, capture_buffer, nn_in_len);
-        SCB_InvalidateDCache_by_Addr(output_buffer, nn_out_len);
-        LL_ATON_Set_User_Output_Buffer_network(0, output_buffer, nn_out_len);
-        LL_ATON_RT_Main(&NN_Instance_network);
+        LL_ATON_Set_User_Input_Buffer_fd(0, fd_input_buffer, LL_ATON_FD_IN_1_SIZE_BYTES);
+        SCB_InvalidateDCache_by_Addr((uint32_t *)output_buffer, ALIGN_VALUE(NN_BUFFER_OUT_SIZE, 32));
+        LL_ATON_Set_User_Output_Buffer_fd(0, output_buffer, LL_ATON_FD_OUT_1_SIZE_BYTES);
+        LL_ATON_Set_User_Output_Buffer_fd(1, output_buffer + LL_ATON_FD_OUT_1_SIZE_BYTES, LL_ATON_FD_OUT_2_SIZE_BYTES);
+        LL_ATON_Set_User_Output_Buffer_fd(2, output_buffer + LL_ATON_FD_OUT_1_SIZE_BYTES + LL_ATON_FD_OUT_2_SIZE_BYTES, LL_ATON_FD_OUT_3_SIZE_BYTES);
+        LL_ATON_Set_User_Output_Buffer_fd(3, output_buffer + LL_ATON_FD_OUT_1_SIZE_BYTES + LL_ATON_FD_OUT_2_SIZE_BYTES + LL_ATON_FD_OUT_3_SIZE_BYTES, LL_ATON_FD_OUT_4_SIZE_BYTES);
+        LL_ATON_RT_Main(&NN_Instance_fd);
         inf_ms = HAL_GetTick() - time_stamp;
 
         app_bqueue_put_free(&nn_input_queue);
@@ -170,31 +188,58 @@ static VOID nn_thread_entry(ULONG id)
 
 static VOID pp_thread_entry(ULONG id)
 {
-    yolov2_pp_static_param_t pp_params;
+    centerface_pp_static_param_t pp_params;
     uint8_t *output_buffer;
-    od_pp_out_t pp_output;
+    void *fd_outputs[FD_OUT_NUM];
+    od_pp_outBuffer_t pp_boxes[AI_FD_PP_MAX_BOXES_LIMIT];
+
+    struct {
+        od_pp_out_t boxes;
+        float32_t landmarks[AI_FD_PP_MAX_BOXES_LIMIT]
+                           [FACE_NB_LANDMARKS * 2];
+    } pp_output;
+
     uint32_t nn_pp[2];
     int32_t i;
 
     app_postprocess_init(&pp_params);
+    pp_output.boxes.pOutBuff = pp_boxes;
 
     while (1)
     {
         output_buffer = app_bqueue_get_ready(&nn_output_queue);
-        pp_output.pOutBuff = NULL;
+        pp_output.boxes.nb_detect = 0;
+
+        fd_outputs[FD_OUT_SCALE] = output_buffer;
+        fd_outputs[FD_OUT_LANDMARKS] =
+            output_buffer + LL_ATON_FD_OUT_1_SIZE_BYTES;
+        fd_outputs[FD_OUT_HEATMAP] =
+            output_buffer
+            + LL_ATON_FD_OUT_1_SIZE_BYTES
+            + LL_ATON_FD_OUT_2_SIZE_BYTES;
+        fd_outputs[FD_OUT_OFFSET] =
+            output_buffer
+            + LL_ATON_FD_OUT_1_SIZE_BYTES
+            + LL_ATON_FD_OUT_2_SIZE_BYTES
+            + LL_ATON_FD_OUT_3_SIZE_BYTES;
 
         nn_pp[0] = HAL_GetTick();
-        app_postprocess_run((void *[]){(void *)output_buffer}, 1, &pp_output, &pp_params);
+        app_postprocess_run(
+            fd_outputs, FD_OUT_NUM, &pp_output, &pp_params);
         nn_pp[1] = HAL_GetTick();
 
         tx_mutex_get(&display.lock, TX_WAIT_FOREVER);
-        display.info.nb_detect = pp_output.nb_detect;
-        for (i = 0; i < pp_output.nb_detect; i++)
+        display.info.nb_detect = pp_output.boxes.nb_detect;
+
+        for (i = 0; i < pp_output.boxes.nb_detect; i++)
         {
-            display.info.detects[i] = pp_output.pOutBuff[i];
+            display.info.detects[i] =
+                pp_output.boxes.pOutBuff[i];
         }
+
         display.info.pp_ms = nn_pp[1] - nn_pp[0];
         tx_mutex_put(&display.lock);
+
         app_bqueue_put_free(&nn_output_queue);
         tx_semaphore_ceiling_put(&display.update, 1);
     }

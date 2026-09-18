@@ -8,19 +8,20 @@
  * @license     Copyright (c) 2020-2032, 广州市星翼电子科技有限公司
  ****************************************************************************************************
  * @attention
- * 
+ *
  * 实验平台:正点原子 N647开发板
  * 在线视频:www.yuanzige.com
  * 技术论坛:www.openedv.com
  * 公司网址:www.alientek.com
  * 购买地址:openedv.taobao.com
- * 
+ *
  ****************************************************************************************************
  */
 
 #ifndef __APP_CONFIG_H
 #define __APP_CONFIG_H
 
+#include "fd.h"
 #include "stm32n6xx_hal.h"
 #include "postprocess_conf.h"
 
@@ -38,17 +39,19 @@
 
 #define BQUEUE_MAX_BUFFERS                      2
 
-#define NN_WIDTH                                224
-#define NN_HEIGHT                               224
+#define NN_WIDTH                                128
+#define NN_HEIGHT                               128
 #define NN_FORMAT                               DCMIPP_PIXEL_PACKER_FORMAT_RGB888_YUV444_1
 #define NN_BPP                                  3
-#define NN_BUFFER_OUT_SIZE                      5880
-#define NN_CLASSES                              2
-#define NN_CLASSES_TABLE                        {"person", "not_person"}
+#define NN_BUFFER_OUT_SIZE                     (LL_ATON_FD_OUT_1_SIZE_BYTES + LL_ATON_FD_OUT_2_SIZE_BYTES + LL_ATON_FD_OUT_3_SIZE_BYTES + LL_ATON_FD_OUT_4_SIZE_BYTES)
+#define NN_CLASSES                              1
+#define NN_CLASSES_TABLE                        {"face"}
 
-#define POSTPROCESS_TYPE                        POSTPROCESS_OD_YOLO_V2_UF
-#define AI_OBJDETECT_YOLOV2_PP_CONF_THRESHOLD   0.6f
-#define AI_OBJDETECT_YOLOV2_PP_IOU_THRESHOLD    0.3f
-#define AI_OBJDETECT_YOLOV2_PP_MAX_BOXES_LIMIT  10
+#define POSTPROCESS_TYPE                        POSTPROCESS_CUSTOM
+#define AI_FD_PP_GRID_WIDTH                     32
+#define AI_FD_PP_GRID_HEIGHT                    32
+#define AI_FD_PP_CONF_THRESHOLD                 0.5f
+#define AI_FD_PP_IOU_THRESHOLD                  0.3f
+#define AI_FD_PP_MAX_BOXES_LIMIT                10
 
 #endif
