@@ -727,6 +727,7 @@ static VOID main_thread_entry(ULONG id)
 #endif
 
   uart_init(0);
+  printf("\r\nUART_TEST_OK\r\n");
   npu_config();
   iac_config();
   npu_cache_config();
