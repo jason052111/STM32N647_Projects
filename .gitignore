@@ -14,3 +14,10 @@ report/
 **/Release/
 Projects/99_Applications/991_AI_People_Detection/Model/st_ai_output_centerface/
 Projects/99_Applications/991_AI_People_Detection/Model/st_ai_ws_centerface/
+Projects/99_Applications/991_AI_People_Detection/Model/st_ai_output_faceid/
+Projects/99_Applications/991_AI_People_Detection/Model/st_ai_ws_faceid/
+.venv/
+__pycache__/
+*.py[cod]
+tools/face_enrollment/board_gallery.json
+Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/face_gallery_generated.inc

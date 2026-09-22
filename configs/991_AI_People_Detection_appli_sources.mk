@@ -1,5 +1,6 @@
 APPLI_C_SOURCES := \
   Projects/99_Applications/991_AI_People_Detection/Model/fd.c \
+  Projects/99_Applications/991_AI_People_Detection/Model/faceid.c \
   Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/system_stm32n6xx_s.c \
   STM32Cube_FW_N6_V1.0.0/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal.c \
   STM32Cube_FW_N6_V1.0.0/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_cacheaxi.c \
@@ -37,6 +38,7 @@ APPLI_C_SOURCES := \
   Middlewares/STM32_VISION_MODELS_PP/Src/sseg_pp_deeplabv3.c \
   Middlewares/STM32_VISION_MODELS_PP/Src/vision_models_pp.c \
   Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/app.c \
+  Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/face_gallery.c \
   Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/app_bqueue.c \
   Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/app_camera.c \
   Projects/99_Applications/991_AI_People_Detection/Appli/Core/Src/app_cpuload.c \
