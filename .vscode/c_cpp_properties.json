@@ -1,0 +1,16 @@
+{
+    "configurations": [
+        {
+            "name": "STM32_Appli/build",
+            "compileCommands": "${workspaceFolder}/Appli/build/compile_commands.json"
+        },
+        {
+            "name": "STM32_Appli/build/Debug",
+            "compileCommands": "${workspaceFolder}/Appli/build/Debug/compile_commands.json"
+        },
+        {
+            "name": "STM32_Appli/build/Release",
+            "compileCommands": "${workspaceFolder}/Appli/build/Release/compile_commands.json"
+        }
+    ]
+}

@@ -1,0 +1,41 @@
+# Build output
+build/
+Debug/
+Release/
+*.o
+*.obj
+*.d
+*.su
+*.cyclo
+*.elf
+*.bin
+!Model/*.bin
+!Model/Flash/*.bin
+*.hex
+*.map
+*.list
+*.ninja_deps
+*.ninja_log
+
+# Static/shared libs (prebuilt ST libs below are re-included and required by the build)
+*.a
+*.so
+*.dylib
+!MW/STM32_MW_ISP/evision/Lib/*.a
+!MW/AI/Lib/GCC/ARMCortexM55/*.a
+
+# Editor / IDE state
+.cache/
+.settings/
+.vscode/settings.json
+*.bak
+
+# Debug probe config
+*.jflash
+debug.config
+
+# Local PC camera recordings
+Capture/
+
+# Generated biometric gallery (created by Tools/pc-guest.ps1)
+Appli/Core/Src/face_gallery_generated.inc

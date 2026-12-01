@@ -1,0 +1,52 @@
+{
+    "configurations": [
+        {
+            "name": "Application Debug (models already in NOR)",
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build Application Debug",
+            "runEntry": "main",
+            "imagesAndSymbols": [
+                {
+                    "imageFileName": "${workspaceFolder}/Appli/build/Debug/vscode_test_Appli.elf"
+                }
+            ],
+            "verbose": false
+        },
+        {
+            "name": "External Loader Init Debug",
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build External Loader",
+            "runEntry": "main",
+            "preRunCommands": [
+                "source .vscode/debug-external-loader.gdb"
+            ],
+            "imagesAndSymbols": [
+                {
+                    "imageFileName": "${workspaceFolder}/ExternalLoader/build/MX66U1G45G_N657_Custom.elf"
+                }
+            ],
+            "verbose": false
+        },
+        {
+            "name": "FSBL Init Debug",
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build FSBL",
+            "runEntry": "main",
+            "preRunCommands": [
+                "source .vscode/debug-fsbl.gdb"
+            ],
+            "imagesAndSymbols": [
+                {
+                    "imageFileName": "${workspaceFolder}/FSBL/build/flash_threadx_n657_FSBL.elf"
+                }
+            ],
+            "verbose": false
+        }
+    ]
+}

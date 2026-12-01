@@ -1,0 +1,4 @@
+* text=auto
+*.a binary
+*.elf binary
+*.bin binary
